@@ -22,9 +22,9 @@ class Workout {
     // prettier-ignore
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 
       'July', 'August', 'September', 'October', 'November', 'December'];
-    this.description = `${this.type[0].toUpperCase()}${this.type.slice(
-      1
-    )}} on ${months[this.date.getMonth()]}${this.date.getDay()}}`;
+    this.description = `${this.type[0].toUpperCase()}${this.type.slice(1)} on ${
+      months[this.date.getMonth()]
+    } ${this.date.getDate()}`;
   }
   _click() {
     this.clicks++;
@@ -73,7 +73,12 @@ class App {
   #mapZoomLevel = 13;
 
   constructor() {
+    // Get user's position
     this._getPosition();
+    // Get data from local storage
+    this._getLocalStorage();
+    // Attach event handlers
+
     form.addEventListener('submit', this._newWorkout.bind(this));
     inputType.addEventListener('change', this._toggleElevationField);
     containerWorkouts.addEventListener('click', this._moveToPopup.bind(this));
@@ -101,6 +106,7 @@ class App {
     }).addTo(this.#map);
     // Handling clicks on map
     this.#map.on('click', this._ShowForm.bind(this));
+    this.#workouts.forEach(workouts => this._renderWorkoutMarker(workouts));
   }
   _ShowForm(mapE) {
     this.#mapEvent = mapE;
@@ -171,6 +177,9 @@ class App {
     this._renderWorkoutMarker(workout);
     // Hide form + clear input fields
     this._hideForm();
+
+    // Set local storage to all workouts
+    this._setLocalStorage();
   }
   _renderWorkout(workout) {
     let html = `
@@ -251,9 +260,27 @@ class App {
         duration: 1,
       },
     });
-    
+
     workout._click();
-    console.log(workout);
+  }
+  _setLocalStorage() {
+    const LocalStorage = localStorage.setItem(
+      'workouts',
+      JSON.stringify(this.#workouts)
+    );
+  }
+  _getLocalStorage() {
+    const data = JSON.parse(localStorage.getItem('workouts'));
+    console.log(data);
+
+    if (!data) return;
+
+    this.#workouts = data;
+    this.#workouts.forEach(workouts => this._renderWorkout(workouts));
+  }
+  _reset() {
+    localStorage.removeItem('workouts');
+    location.reload();
   }
 }
 const app = new App();
