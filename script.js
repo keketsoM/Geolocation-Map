@@ -78,7 +78,7 @@ class App {
     // Get data from local storage
     this._getLocalStorage();
     // Attach event handlers
-
+     
     form.addEventListener('submit', this._newWorkout.bind(this));
     inputType.addEventListener('change', this._toggleElevationField);
     containerWorkouts.addEventListener('click', this._moveToPopup.bind(this));
@@ -278,7 +278,7 @@ class App {
     this.#workouts = data;
     this.#workouts.forEach(workouts => this._renderWorkout(workouts));
   }
-  _reset() {
+  reset() {
     localStorage.removeItem('workouts');
     location.reload();
   }
